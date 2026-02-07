@@ -7,6 +7,13 @@ app.use(express.json({ limit: '10mb' }))
 
 const ANTHROPIC_API_KEY = process.env.CLAUDE_KEY
 
+app.get('/health', (req, res) => {
+  res.json({
+    keyLoaded: !!ANTHROPIC_API_KEY,
+    keyPrefix: ANTHROPIC_API_KEY ? ANTHROPIC_API_KEY.substring(0, 10) + '...' : 'NOT SET'
+  })
+})
+
 app.post('/parse', async (req, res) => {
   const { ocrText } = req.body
 
@@ -89,8 +96,3 @@ ${ocrText}`
 
 const PORT = process.env.PORT || 3001
 app.listen(PORT, () => console.log(`Server running on port ${PORT}`))
-```
-
-**3. Create a `.gitignore` in `receipt-backend`:**
-```
-node_modules
