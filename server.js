@@ -15,7 +15,7 @@ app.get('/health', (req, res) => {
 })
 
 app.post('/parse', async (req, res) => {
-  const { ocrText } = req.body
+  const { ocrText, store, date } = req.body
 
   if (!ocrText) {
     return res.status(400).json({ error: 'No OCR text provided' })
@@ -35,13 +35,15 @@ app.post('/parse', async (req, res) => {
         messages: [
           {
             role: 'user',
-            content: `Parse this grocery receipt OCR text into structured JSON. The text may contain OCR errors — use your best judgment to correct item names and prices.
+            content: `Parse this grocery receipt OCR text into structured JSON. The text comes from multiple photo segments of the SAME receipt, so there may be overlapping lines between segments — deduplicate them.
+
+The store is: ${store || 'unknown'}
+The date is: ${date || 'unknown'}
 
 Return ONLY valid JSON with this exact structure, no markdown fences, no explanation:
 {
-  "store": "store name (best guess even if misspelled)",
-  "address": "store address if visible",
-  "date": "date if visible, in YYYY-MM-DD format",
+  "store": "${store || 'unknown'}",
+  "date": "${date || 'unknown'}",
   "items": [
     {
       "name": "corrected item name, lowercase, human readable",
@@ -59,6 +61,7 @@ Rules:
 - Expand abbreviations naturally
 - Assign a category to each item
 - Omit non-item lines (store info, subtotals, tax, totals, payment info)
+- Deduplicate items that appear in multiple segments
 - Keep the JSON compact — short item names
 
 Receipt text:
